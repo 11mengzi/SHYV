@@ -64,7 +64,9 @@ SHYV：标准大气压下，水的沸点是 100 摄氏度。
 
 ### 1. 下载模型权重
 
-见 [`model/README.md`](model/README.md)，下载后放进 `model/` 目录（共 3 个文件）。
+权重托管在 Hugging Face：**[huggingface.co/11mengzi/SHYV](https://huggingface.co/11mengzi/SHYV)**（国内直连慢可用镜像 [hf-mirror.com/11mengzi/SHYV](https://hf-mirror.com/11mengzi/SHYV)）
+
+下载 `model.safetensors`、`config.json`、`tokenizer.json` 三个文件放进 `model/` 目录，详见 [`model/README.md`](model/README.md)。
 
 ### 2. 启动
 

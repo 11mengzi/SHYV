@@ -8,9 +8,17 @@
 | `config.json` | <1 KB | 模型结构配置 |
 | `tokenizer.json` | <1 MB | 分词器 |
 
-> 下载地址在仓库 README 的「模型下载」一节（模型体积超过 GitHub 单文件限制，权重托管在 Hugging Face）。
->
-> 国内直连可用镜像：把 `huggingface.co` 换成 `hf-mirror.com` 即可。
+**下载地址**：
+
+- https://huggingface.co/11mengzi/SHYV （逐个文件点下载箭头即可）
+- 国内直连缓慢时用镜像：https://hf-mirror.com/11mengzi/SHYV
+
+或者用命令行一次性下载：
+
+```bash
+pip install huggingface_hub
+python -c "from huggingface_hub import snapshot_download; snapshot_download('11mengzi/SHYV', local_dir='.', allow_patterns=['*.json','*.safetensors'])"
+```
 
 目录结构应为：
 
