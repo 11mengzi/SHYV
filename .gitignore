@@ -1,0 +1,26 @@
+# 模型权重（大文件不进仓库，见 model/README.md）
+model/*.safetensors
+model/*.bin
+model/*.pt
+model/*.pth
+
+# 运行时产物
+profile.json
+memory.db
+memory.db-wal
+memory.db-shm
+.venv/
+__pycache__/
+*.pyc
+
+# 数据与训练产物（体积大，不进仓库）
+data/
+*.jsonl.gz
+checkpoints/
+training_state.pt
+nohup.out
+*.log
+
+# 系统杂项
+.DS_Store
+Thumbs.db

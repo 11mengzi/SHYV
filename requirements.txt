@@ -1,0 +1,6 @@
+# SHYV 本地对话运行时依赖
+# 注意：不要在 .bat 里直接写 "包名>=x,<y"——cmd 会把 < 和 > 当成重定向符。
+transformers>=4.40,<6
+tokenizers>=0.19
+safetensors>=0.4
+numpy>=1.24
