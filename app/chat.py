@@ -1,5 +1,6 @@
 import argparse
 import json
+import re
 import uuid
 from pathlib import Path
 import torch
@@ -61,10 +62,21 @@ def sample_next_token(logits, temperature=0.8, top_p=0.9, top_k=40,
     return torch.multinomial(probs, 1)
 
 
+_SURROGATE_RE = re.compile(r"[\ud800-\udfff]")
+
+
+def _strip_surrogates(text):
+    """去掉孤立代理字符。tokenizers 的 ByteLevel 解码遇到非法 UTF-8 字节会产出它们，
+    这种字符无法转成 Rust 字符串，会让下一轮 encode 直接抛 TypeError。"""
+    if not isinstance(text, str):
+        return text
+    return _SURROGATE_RE.sub("", text)
+
+
 def _as_text(value):
     """把任意消息内容转成 tokenizer 能接受的 str。"""
     if isinstance(value, str):
-        return value
+        return _strip_surrogates(value)
     if value is None:
         return ""
     if isinstance(value, (list, dict)):
@@ -172,7 +184,7 @@ def generate_reply(model, tokenizer, history, max_new_tokens=192, temperature=0.
         logits, past = model(token, past_key_values=past, use_cache=True,
                              validate_cache=False, logits_to_keep=1)
         next_logits = logits[:, -1, :]
-    return tokenizer.decode(generated).strip()
+    return _strip_surrogates(tokenizer.decode(generated)).strip()
 
 
 def main():
