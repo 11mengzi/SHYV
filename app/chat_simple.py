@@ -33,6 +33,21 @@ _PROFILE_PATTERNS = [
 _QUERY_HINTS = ("什么", "啥", "谁", "哪", "吗", "呢", "?", "？")
 
 
+def _resolve_asset(path, as_file=True):
+    """默认路径优先按当前目录找，找不到就退回仓库根目录。
+
+    这样无论从仓库根还是从 app/ 里启动，都能找到 facts.jsonl / profile.json。
+    """
+    if not path or os.path.isabs(path):
+        return path
+    if (os.path.isfile(path) if as_file else os.path.exists(path)):
+        return path
+    repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    candidate = os.path.join(repo_root, path)
+    if (os.path.isfile(candidate) if as_file else True):
+        return candidate
+    return path
+
 def _load_profile(path):
     import json as _json
     import os as _os
@@ -117,19 +132,12 @@ def main():
     print(f"加载模型 {args.model_dir} ...", flush=True)
     model = NanoAnimaModel.from_pretrained(args.model_dir).to(device=device, dtype=dtype).eval()
     tokenizer = Tokenizer.from_file(os.path.join(args.model_dir, "tokenizer.json"))
+    args.facts = _resolve_asset(args.facts)
+    args.profile = _resolve_asset(args.profile, as_file=False)
     facts = None
-    if not args.no_facts and args.facts:
-        facts_path = args.facts
-        if not os.path.isfile(facts_path):
-            # 从非包根目录启动时的回退：相对 chat_simple.py 上级（包根）找
-            alt = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, args.facts)
-            if os.path.isfile(alt):
-                facts_path = alt
-        if os.path.isfile(facts_path):
-            facts = FactBase(facts_path)
-            print(f"事实库已载入：{len(facts)} 条（命中即直接回答，不经过模型）")
-        else:
-            print(f"提示：未找到事实库 {args.facts}，事实问题将由模型直接回答")
+    if not args.no_facts and args.facts and os.path.isfile(args.facts):
+        facts = FactBase(args.facts)
+        print(f"事实库已载入：{len(facts)} 条（命中即直接回答，不经过模型）")
     print(f"就绪：{device} / {dtype}。输入 exit 退出，/reset 清空对话。\n")
 
     profile = {} if args.no_memory else _load_profile(args.profile)
